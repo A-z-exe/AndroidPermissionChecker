@@ -19,6 +19,10 @@ from collections import Counter
 from typing import Dict, List, Any
 import xml.etree.ElementTree as ET
 
+if hasattr(sys.stdout, "reconfigure"):
+    # Box-drawing characters crash legacy Windows consoles using a legacy codepage.
+    sys.stdout.reconfigure(encoding="utf-8")
+
 # ────────────────────────────────────────────────
 #     رنگ‌ها (نیاز به نصب colorama دارد)
 # ────────────────────────────────────────────────
@@ -63,7 +67,13 @@ DANGEROUS_PERMS: Dict[str, int] = {
     'android.permission.READ_PHONE_STATE': 18,
     'android.permission.READ_EXTERNAL_STORAGE': 8,
     'android.permission.WRITE_EXTERNAL_STORAGE': 8,
-    # می‌تونی موارد دیگه رو اضافه کنی
+    'android.permission.WRITE_CONTACTS': 15,
+    'android.permission.BODY_SENSORS': 15,
+    'android.permission.ACCESS_MEDIA_LOCATION': 10,
+    'android.permission.READ_MEDIA_IMAGES': 10,
+    'android.permission.READ_MEDIA_VIDEO': 10,
+    'android.permission.READ_MEDIA_AUDIO': 8,
+    'android.permission.POST_NOTIFICATIONS': 5,
 }
 
 def print_banner():
@@ -170,7 +180,7 @@ def print_text_report(analysis: Dict[str, Any]) -> None:
 
 
 def main() -> None:
-    print_banner()   # ← بنر اینجا نمایش داده می‌شود
+    print_banner()
 
     parser = argparse.ArgumentParser(
         description='Educational Android Permission Analyzer'

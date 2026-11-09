@@ -1,169 +1,86 @@
-# 🛡️ Android Permission Checker
+# Android Permission Checker
 
-![Python](https://img.shields.io/badge/Python-3.6%2B-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Platform](https://img.shields.io/badge/Platform-CLI-lightgrey)
-![Focus](https://img.shields.io/badge/Focus-Mobile%20Security-red)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![CI](https://github.com/A-z-exe/AndroidPermissionChecker/actions/workflows/ci.yml/badge.svg)](https://github.com/A-z-exe/AndroidPermissionChecker/actions/workflows/ci.yml)
 
-> Educational CLI tool for static analysis of Android application
-> permissions.\
-> Designed for learning Android security, privacy auditing, and
-> permission risk modeling.
+CLI tool that reads an `AndroidManifest.xml`, lists the permissions an app requests,
+flags the dangerous ones and returns a weighted risk score. Runs offline — no APK,
+no emulator, no network.
 
-------------------------------------------------------------------------
+## Install
 
-## 📌 Overview
-
-Android Permission Checker is a lightweight Python-based CLI tool that:
-
--   Extracts permissions from `AndroidManifest.xml`
--   Identifies dangerous permissions
--   Calculates a simple privacy risk score
--   Provides output in text or JSON format
--   Works fully offline
-
-This project demonstrates:
-
--   Android permission model understanding
--   Static analysis concepts
--   Risk scoring logic
--   CLI tool development
--   Secure & ethical software design principles
-
-------------------------------------------------------------------------
-
-## ⚠️ Legal & Ethical Disclaimer
-
-This project is strictly for **educational and research purposes**.
-
-You must:
-
--   Analyze only apps you own or have permission to inspect\
--   Use legally obtained APK files\
--   Respect privacy laws and digital regulations
-
-The author assumes no responsibility for misuse.
-
-------------------------------------------------------------------------
-
-## 🚀 Features
-
--   ✅ Parses `uses-permission`
--   ✅ Parses `uses-permission-sdk-23`
--   ✅ Detects known dangerous permissions
--   ✅ Calculates capped risk score (0--100)
--   ✅ Risk classification (Low / Medium / High)
--   ✅ JSON export for automation
--   ✅ No third‑party dependencies
-
-------------------------------------------------------------------------
-
-## 📂 Project Structure
-
-    AndroidPermissionChecker/
-    │
-    ├── main.py
-    ├── README.md
-    └── LICENSE
-
-------------------------------------------------------------------------
-
-## 🔧 Installation
-
-``` bash
+```bash
 git clone https://github.com/A-z-exe/AndroidPermissionChecker.git
 cd AndroidPermissionChecker
-chmod +x main.py   # Optional (Linux/macOS)
+python -m pip install -r requirements.txt   # colorama is optional
 ```
 
-------------------------------------------------------------------------
+## Usage
 
-## 💻 Usage
-
-### Basic Analysis
-
-``` bash
+```bash
+# text report
 python main.py path/to/AndroidManifest.xml
+
+# machine-readable report
+python main.py path/to/AndroidManifest.xml --output json
+
+# try the bundled sample
+python main.py examples/AndroidManifest.xml
 ```
 
-### JSON Output
+### Sample output
 
-``` bash
-python main.py path/to/AndroidManifest.xml -o json
+```
+Total Permissions     : 6
+Normal Permissions    : 1
+Dangerous Permissions : 5
+Risk Score            : 85/100  →  High
 ```
 
-### Help
+## How the score works
 
-``` bash
-python main.py --help
+Each permission in the table below adds its weight; the total is capped at 100.
+
+| Score | Level |
+|-------|-------|
+| 0–29 | Low |
+| 30–69 | Medium |
+| 70–100 | High |
+
+Weights are deliberately simple (for example `READ_SMS` 25, `ACCESS_BACKGROUND_LOCATION`
+25, `CAMERA` 20, `WRITE_CONTACTS` 15, `POST_NOTIFICATIONS` 5). Edit `DANGEROUS_PERMS`
+in `main.py` to match your own model — the score is a teaching aid, not a verdict.
+
+## Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Low risk |
+| `5` | Medium risk |
+| `10` | High risk |
+| `2` | Manifest missing or invalid XML |
+| `3` | Unexpected error |
+
+Exit codes make the tool usable in CI: fail a build when an app crosses a threshold.
+
+## JSON output
+
+`--output json` prints a single object with `total_permissions`,
+`normal_permissions`, `dangerous_permissions`, `risk_score`, `risk_level`,
+`dangerous_list`, `normal_list` and `all_permissions`.
+
+## Getting a manifest from an APK
+
+```bash
+apktool d target.apk -o decoded        # decoded/AndroidManifest.xml
+python main.py decoded/AndroidManifest.xml --output json
 ```
 
-------------------------------------------------------------------------
+Only inspect apps you own or are explicitly authorized to analyze.
 
-## 📊 Example Output
+## License
 
-    === Android Permission Analysis ===
-    Total Permissions: 12
-    Normal: 8
-    Dangerous: 4
-    Risk Score: 40/100 (Medium Risk)
+MIT — see [LICENSE](LICENSE).
 
-------------------------------------------------------------------------
-
-## 🔎 Risk Scoring Model
-
--   Each dangerous permission = 10 points\
--   Score capped at 100\
--   Risk classification:
-    -   0--29 → Low
-    -   30--59 → Medium
-    -   60--100 → High
-
-This scoring model is intentionally simple for educational clarity.
-
-------------------------------------------------------------------------
-
-## 🧠 Technical Highlights
-
--   XML parsing via `xml.etree.ElementTree`
--   Argument handling with `argparse`
--   Data aggregation using `collections.Counter`
--   Modular function design
--   CLI automation support
-
-------------------------------------------------------------------------
-
-## 📈 Roadmap
-
--   [ ] Support direct APK analysis (auto-extract manifest)
--   [ ] Integrate Android permission groups
--   [ ] Export HTML security report
--   [ ] Add severity weighting system
--   [ ] Add GitHub Actions CI
--   [ ] Add unit tests with pytest
-
-------------------------------------------------------------------------
-
-## 🤝 Contributing
-
-1.  Fork the repository\
-2.  Create a feature branch\
-3.  Commit changes\
-4.  Submit a Pull Request
-
-Please follow PEP 8 standards.
-
-------------------------------------------------------------------------
-
-## ⚖️ License
-
-MIT License
-
-------------------------------------------------------------------------
-
-## 👨‍💻 Author
-
-**AmirHossein Zarei (A-z-exe)**\
-Security Enthusiast \| Future White‑Hat\
-GitHub: https://github.com/A-z-exe\
-Telegram: https://t.me/A_Z_exe
+Author: [AmirHossein Zarei](https://a-z-exe.github.io/) · [GitHub](https://github.com/A-z-exe)

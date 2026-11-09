@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile main.py
+      - run: python main.py examples/AndroidManifest.xml --output json | tail -n 12
+      - name: High-risk manifest exits with code 10
+        run: |
+          set +e
+          python main.py examples/AndroidManifest.xml > /dev/null
+          test $? -eq 10

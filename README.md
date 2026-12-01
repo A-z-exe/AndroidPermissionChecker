@@ -2,6 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-v1.0.0-orange?style=flat)](https://github.com/A-z-exe/AndroidPermissionChecker/releases)
 [![CI](https://github.com/A-z-exe/AndroidPermissionChecker/actions/workflows/ci.yml/badge.svg)](https://github.com/A-z-exe/AndroidPermissionChecker/actions/workflows/ci.yml)
 
 CLI tool that reads an `AndroidManifest.xml`, lists the permissions an app requests,
